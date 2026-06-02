@@ -31,7 +31,8 @@ importante dar feedback visual do progresso ao usuário.
 | Variação | Caminho | Descrição |
 |----------|---------|-----------|
 | Default | [\`/Default\`](?path=/story/blocks-loadingbutton-default--visualizacao) | Barra de progresso inferior |
-| Fill | [\`/Fill\`](?path=/story/blocks-loadingbutton-fill--visualizacao) | Progresso preenchendo o fundo (novo) |
+| Fill | [\`/Fill\`](?path=/story/blocks-loadingbutton-fill--visualizacao) | Progresso preenchendo o fundo |
+| AutoUnlock | [\`/AutoUnlock\`](?path=/story/blocks-loadingbutton-autounlock--visualizacao) | Cooldown por tempo (novo) |
 | Indeterminate | [\`/Indeterminate\`](?path=/story/blocks-loadingbutton-indeterminate--visualizacao) | Loading sem progresso definido |
 | WithLabel | [\`/WithLabel\`](?path=/story/blocks-loadingbutton-withlabel--visualizacao) | Com label de percentual |
 | Interactive | [\`/Interactive\`](?path=/story/blocks-loadingbutton-interactive--visualizacao) | Simulação real de upload |
@@ -76,7 +77,8 @@ export const Documentation: Story = {
       </p>
       <ul className="space-y-2 list-disc list-inside text-sm">
         <li><strong>Default</strong> — Barra de progresso inferior</li>
-        <li><strong>Fill</strong> — Progresso preenchendo o fundo (novo)</li>
+        <li><strong>Fill</strong> — Progresso preenchendo o fundo</li>
+        <li><strong>AutoUnlock</strong> — Botão que destrava após um tempo configurável (novo)</li>
         <li><strong>Indeterminate</strong> — Loading sem progresso definido (animação contínua)</li>
         <li><strong>WithLabel</strong> — Com label de percentual</li>
         <li><strong>Interactive</strong> — Simulação real de upload (com botão de play)</li>

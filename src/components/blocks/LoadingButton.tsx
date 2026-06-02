@@ -160,4 +160,57 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
 )
 LoadingButton.displayName = "LoadingButton"
 
-export { LoadingButton, loadingButtonVariants }
+export interface AutoUnlockButtonProps extends Omit<LoadingButtonProps, "progress" | "isLoading"> {
+  /** Tempo total de carregamento em milissegundos antes de habilitar o botão */
+  durationMs: number
+  /** Callback chamado quando o botão é destravado */
+  onUnlock?: () => void
+}
+
+/**
+ * @description
+ * Variação do LoadingButton que inicia desabilitado, preenche a barra ao longo do tempo (durationMs),
+ * e depois se torna habilitado para o clique. Ideal para termos de uso, cooldowns ou delays obrigatórios.
+ */
+const AutoUnlockButton = React.forwardRef<HTMLButtonElement, AutoUnlockButtonProps>(
+  ({ durationMs, onUnlock, loadingIndicator = "fill", disabled, ...props }, ref) => {
+    const [progress, setProgress] = React.useState(0)
+    const [isLocked, setIsLocked] = React.useState(true)
+
+    React.useEffect(() => {
+      if (!isLocked) return
+
+      const updateInterval = 16 // ~60fps para animação super suave
+      const step = (updateInterval / durationMs) * 100
+
+      const timer = setInterval(() => {
+        setProgress((prev) => {
+          const next = prev + step
+          if (next >= 100) {
+            clearInterval(timer)
+            setIsLocked(false)
+            onUnlock?.()
+            return 100
+          }
+          return next
+        })
+      }, updateInterval)
+
+      return () => clearInterval(timer)
+    }, [durationMs, isLocked, onUnlock])
+
+    return (
+      <LoadingButton
+        ref={ref}
+        isLoading={isLocked}
+        progress={isLocked ? progress : undefined}
+        loadingIndicator={loadingIndicator}
+        disabled={disabled || isLocked}
+        {...props}
+      />
+    )
+  }
+)
+AutoUnlockButton.displayName = "AutoUnlockButton"
+
+export { LoadingButton, AutoUnlockButton, loadingButtonVariants }
