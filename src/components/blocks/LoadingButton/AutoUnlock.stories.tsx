@@ -102,7 +102,7 @@ export const Visualizacao = () => {
         </h3>
         
         <AutoUnlockButton 
-          key={\`fast-\${key}\`}
+          key={`fast-${key}`}
           durationMs={1500} 
           variant="secondary"
           className="w-full"
