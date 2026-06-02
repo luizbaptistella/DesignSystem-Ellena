@@ -58,30 +58,27 @@ const AmberBadge = () => (
   </span>
 )
 
-const DocumentActions = () => (
-  <div className="flex flex-col gap-3 pt-2">
-    <Button 
-      variant="outline" 
-      className="w-full justify-between h-14 text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700 bg-white"
-    >
-      <span className="flex items-center text-base font-normal">
-        <Camera className="mr-3 h-5 w-5" />
-        Tirar foto do documento
-      </span>
-      <ChevronRight className="h-5 w-5 opacity-50" />
-    </Button>
-    <Button 
-      variant="outline" 
-      className="w-full justify-between h-14 text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700 bg-white"
-    >
-      <span className="flex items-center text-base font-normal">
-        <Upload className="mr-3 h-5 w-5" />
-        Fazer upload do documento
-      </span>
-      <ChevronRight className="h-5 w-5 opacity-50" />
-    </Button>
-  </div>
-)
+function DocumentActions() {
+  return (
+    <div className="flex flex-col gap-3 mt-4">
+      <button className="flex items-center justify-between w-full p-4 rounded-xl border border-border/60 bg-card hover:bg-muted/50 transition-colors">
+        <div className="flex items-center gap-3 text-primary">
+          <Camera className="w-5 h-5" />
+          <span className="font-medium text-sm">Tirar foto do documento</span>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      </button>
+      
+      <button className="flex items-center justify-between w-full p-4 rounded-xl border border-border/60 bg-card hover:bg-muted/50 transition-colors">
+        <div className="flex items-center gap-3 text-primary">
+          <Upload className="w-5 h-5" />
+          <span className="font-medium text-sm">Fazer upload do documento</span>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      </button>
+    </div>
+  )
+}
 
 export const Default = () => {
   return (
