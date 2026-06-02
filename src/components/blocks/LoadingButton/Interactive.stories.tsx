@@ -5,7 +5,7 @@ import { LoadingButton } from "../LoadingButton"
 import { Button } from "../../shadcn/Button"
 
 export default {
-  title: "Blocks/LoadingButton/Interactive",
+  title: "Componentes nativos/Button/Loading & Progress/Interactive",
   parameters: {
     layout: "padded",
     docs: {

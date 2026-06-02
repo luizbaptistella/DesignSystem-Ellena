@@ -1,42 +1,14 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
+import { type VariantProps } from "class-variance-authority"
 import { Loader2 } from "lucide-react"
 
 import { cn } from "../../lib/utils"
-
-const loadingButtonVariants = cva(
-  "relative inline-flex items-center justify-center whitespace-nowrap rounded-md text-label-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none ring-offset-background overflow-hidden",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground shadow hover:shadow-md",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow hover:shadow-md",
-        success:
-          "bg-success text-success-foreground shadow hover:shadow-md",
-        outline:
-          "border border-input bg-background shadow-sm hover:shadow hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:shadow hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-      },
-      size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-label-sm",
-        lg: "h-10 rounded-md px-8",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
-)
+import { buttonVariants } from "../shadcn/Button"
 
 export interface LoadingButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">,
-    VariantProps<typeof loadingButtonVariants> {
+    VariantProps<typeof buttonVariants> {
   /** Renderiza o filho como elemento principal (para usar com Links) */
   asChild?: boolean
   /** Conteúdo do botão (label, ícones, etc.) */
@@ -91,10 +63,11 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
     return (
       <Comp
         className={cn(
-          loadingButtonVariants({ variant, size, className }),
+          buttonVariants({ variant, size, className }),
+          "relative overflow-hidden",
           disabled && !isLoading && "opacity-50",
           isLoading && "opacity-100",
-          isFill && "bg-slate-300 text-white hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-700 shadow-inner"
+          isFill && "bg-slate-300 text-white hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-700 shadow-inner hover:scale-100 active:scale-100"
         )}
         ref={ref}
         disabled={disabled || isLoading}
@@ -219,4 +192,4 @@ const AutoUnlockButton = React.forwardRef<HTMLButtonElement, AutoUnlockButtonPro
 )
 AutoUnlockButton.displayName = "AutoUnlockButton"
 
-export { LoadingButton, AutoUnlockButton, loadingButtonVariants }
+export { LoadingButton, AutoUnlockButton }

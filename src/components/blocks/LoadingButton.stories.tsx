@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { LoadingButton } from "./LoadingButton"
 
 const meta = {
-  title: "Blocks/LoadingButton/Overview",
+  title: "Componentes nativos/Button/Loading & Progress/Overview",
   component: LoadingButton,
   parameters: {
     layout: "padded",

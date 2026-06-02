@@ -4,7 +4,7 @@ import { Download } from "lucide-react"
 import { LoadingButton } from "../LoadingButton"
 
 export default {
-  title: "Blocks/LoadingButton/WithLabel",
+  title: "Componentes nativos/Button/Loading & Progress/WithLabel",
   parameters: {
     layout: "padded",
     docs: {

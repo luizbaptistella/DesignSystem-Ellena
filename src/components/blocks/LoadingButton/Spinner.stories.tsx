@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react"
 import { LoadingButton } from "../LoadingButton"
 
 export default {
-  title: "Blocks/LoadingButton/Spinner",
+  title: "Componentes nativos/Button/Loading & Progress/Spinner",
   parameters: {
     layout: "padded",
     docs: {

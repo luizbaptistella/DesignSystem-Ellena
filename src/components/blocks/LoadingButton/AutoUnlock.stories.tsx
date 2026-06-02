@@ -5,7 +5,7 @@ import { AutoUnlockButton } from "../LoadingButton"
 import { Button } from "../../shadcn/Button"
 
 export default {
-  title: "Blocks/LoadingButton/AutoUnlock",
+  title: "Componentes nativos/Button/Auto Unlock",
   parameters: {
     layout: "padded",
     docs: {

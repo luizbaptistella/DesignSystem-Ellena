@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react"
 import { LoadingButton } from "../LoadingButton"
 
 export default {
-  title: "Blocks/LoadingButton/Indeterminate",
+  title: "Componentes nativos/Button/Loading & Progress/Indeterminate",
   parameters: {
     layout: "padded",
     docs: {

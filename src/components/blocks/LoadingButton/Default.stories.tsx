@@ -4,7 +4,7 @@ import { Upload } from "lucide-react"
 import { LoadingButton } from "../LoadingButton"
 
 export default {
-  title: "Blocks/LoadingButton/Default",
+  title: "Componentes nativos/Button/Loading & Progress/Default",
   parameters: {
     layout: "padded",
     docs: {
