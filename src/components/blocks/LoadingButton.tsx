@@ -188,8 +188,6 @@ const AutoUnlockButton = React.forwardRef<HTMLButtonElement, AutoUnlockButtonPro
           const next = prev + step
           if (next >= 100) {
             clearInterval(timer)
-            setIsLocked(false)
-            onUnlock?.()
             return 100
           }
           return next
@@ -197,7 +195,15 @@ const AutoUnlockButton = React.forwardRef<HTMLButtonElement, AutoUnlockButtonPro
       }, updateInterval)
 
       return () => clearInterval(timer)
-    }, [durationMs, isLocked, onUnlock])
+    }, [durationMs, isLocked])
+
+    // Efeito separado apenas para reagir quando atinge 100%
+    React.useEffect(() => {
+      if (isLocked && progress >= 100) {
+        setIsLocked(false)
+        onUnlock?.()
+      }
+    }, [progress, isLocked, onUnlock])
 
     return (
       <LoadingButton
