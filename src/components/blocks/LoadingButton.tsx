@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react"
 import { cn } from "../../lib/utils"
 
 const loadingButtonVariants = cva(
-  "relative inline-flex items-center justify-center whitespace-nowrap rounded-md text-label-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ring-offset-background overflow-hidden",
+  "relative inline-flex items-center justify-center whitespace-nowrap rounded-md text-label-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none ring-offset-background overflow-hidden",
   {
     variants: {
       variant: {
@@ -92,6 +92,8 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
       <Comp
         className={cn(
           loadingButtonVariants({ variant, size, className }),
+          disabled && !isLoading && "opacity-50",
+          isLoading && "opacity-100",
           isFill && "bg-slate-300 text-white hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-700 shadow-inner"
         )}
         ref={ref}
