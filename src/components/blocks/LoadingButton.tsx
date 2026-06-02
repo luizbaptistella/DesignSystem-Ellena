@@ -1,0 +1,140 @@
+import * as React from "react"
+import { Slot, Slottable } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
+
+import { cn } from "../../lib/utils"
+
+const loadingButtonVariants = cva(
+  "relative inline-flex items-center justify-center whitespace-nowrap rounded-md text-label-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ring-offset-background overflow-hidden",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground shadow hover:shadow-md",
+        destructive:
+          "bg-destructive text-destructive-foreground shadow hover:shadow-md",
+        success:
+          "bg-success text-success-foreground shadow hover:shadow-md",
+        outline:
+          "border border-input bg-background shadow-sm hover:shadow hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground shadow-sm hover:shadow hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+      },
+      size: {
+        default: "h-9 px-4 py-2",
+        sm: "h-8 rounded-md px-3 text-label-sm",
+        lg: "h-10 rounded-md px-8",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+export interface LoadingButtonProps
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">,
+    VariantProps<typeof loadingButtonVariants> {
+  /** Renderiza o filho como elemento principal (para usar com Links) */
+  asChild?: boolean
+  /** Conteúdo do botão (label, ícones, etc.) */
+  children?: React.ReactNode
+  /** Se true, o botão fica desabilitado e mostra o indicador de progresso */
+  isLoading?: boolean
+  /** Valor do progresso de 0 a 100. Quando omitido, mostra loading indeterminado */
+  progress?: number
+  /** Se true, mostra o percentual de progresso (ex: "45%") */
+  showProgressLabel?: boolean
+  /** 
+   * Estilo do indicador de loading.
+   * - `progress`: barra de progresso horizontal
+   * - `spinner`: spinner tradicional girando
+   */
+  loadingIndicator?: "progress" | "spinner"
+}
+
+/**
+ * @description
+ * Variação do Button com indicador de carregamento em formato de Progress Bar.
+ * 
+ * **REGRAS PARA A IA:**
+ * - Use `isLoading={true}` para ativar o estado de loading.
+ * - Use `progress={n}` para mostrar progresso real (0-100). Sem essa prop, fica indeterminado.
+ * - Use `showProgressLabel` para exibir a porcentagem ao lado da barra.
+ * - Use `loadingIndicator="spinner"` se preferir o comportamento clássico.
+ * - Quando `isLoading` é true, o botão fica automaticamente desabilitado.
+ */
+const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
+  ({ 
+    className, 
+    variant, 
+    size, 
+    asChild = false, 
+    isLoading = false, 
+    progress,
+    showProgressLabel = false,
+    loadingIndicator = "progress",
+    children, 
+    disabled, 
+    ...props 
+  }, ref) => {
+    const Comp = asChild ? Slot : "button"
+    
+    const isProgress = isLoading && loadingIndicator === "progress"
+    const isSpinner = isLoading && loadingIndicator === "spinner"
+    const barHeight = size === "sm" ? "h-0.5" : size === "lg" ? "h-1" : "h-1"
+
+    return (
+      <Comp
+        className={cn(loadingButtonVariants({ variant, size, className }))}
+        ref={ref}
+        disabled={disabled || isLoading}
+        aria-busy={isLoading}
+        {...props}
+      >
+        <Slottable>{children}</Slottable>
+
+        {isSpinner && (
+          <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+        )}
+
+        {isProgress && showProgressLabel && progress !== undefined && (
+          <span 
+            className="ml-2 text-xs font-mono tabular-nums opacity-80"
+            aria-live="polite"
+          >
+            {Math.round(progress)}%
+          </span>
+        )}
+
+        {isProgress && (
+          <div 
+            className={cn(
+              "absolute bottom-0 left-0 right-0 bg-black/20",
+              barHeight
+            )}
+            aria-hidden="true"
+          >
+            {progress !== undefined ? (
+              <div 
+                className="h-full bg-white/50 transition-all duration-300 ease-out"
+                style={{ 
+                  width: `${Math.min(100, Math.max(0, progress))}%` 
+                }}
+              />
+            ) : (
+              <div className="relative h-full w-full overflow-hidden">
+                <div className="absolute h-full w-1/3 bg-white/50 animate-indeterminate-progress" />
+              </div>
+            )}
+          </div>
+        )}
+      </Comp>
+    )
+  }
+)
+LoadingButton.displayName = "LoadingButton"
+
+export { LoadingButton, loadingButtonVariants }
