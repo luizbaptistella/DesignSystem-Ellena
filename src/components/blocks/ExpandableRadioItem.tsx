@@ -35,15 +35,17 @@ export const ExpandableRadioItem = React.forwardRef<
   const isChecked = selectedValue === value
 
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "group relative border-b border-border/60 last:border-0 transition-colors duration-200 ease-in-out",
-        isChecked && "bg-slate-50/80",
-        className
-      )}
-      {...props}
-    >
+      <div
+        ref={ref}
+        className={cn(
+          "group relative border-b border-border/60 last:border-0 transition-colors duration-200 ease-in-out",
+          isChecked
+            ? "bg-primary/5 dark:bg-primary/10 border-primary/20"
+            : "hover:bg-muted/50 bg-transparent",
+          className
+        )}
+        {...props}
+      >
       <div className={cn("flex items-center justify-between p-4", isChecked && "pb-2")}>
         <div className="flex items-center gap-3">
           <RadioGroupItem value={value} id={radioId} />
