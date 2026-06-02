@@ -1,7 +1,7 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
 
-import { LoadingButton } from "../LoadingButton"
+import { LoadingButton } from "./LoadingButton"
 
 const meta = {
   title: "Blocks/LoadingButton/Overview",
@@ -30,7 +30,8 @@ importante dar feedback visual do progresso ao usuário.
 
 | Variação | Caminho | Descrição |
 |----------|---------|-----------|
-| Default | [\`/Default\`](?path=/story/blocks-loadingbutton-default--visualizacao) | Barra de progresso preenchendo |
+| Default | [\`/Default\`](?path=/story/blocks-loadingbutton-default--visualizacao) | Barra de progresso inferior |
+| Fill | [\`/Fill\`](?path=/story/blocks-loadingbutton-fill--visualizacao) | Progresso preenchendo o fundo (novo) |
 | Indeterminate | [\`/Indeterminate\`](?path=/story/blocks-loadingbutton-indeterminate--visualizacao) | Loading sem progresso definido |
 | WithLabel | [\`/WithLabel\`](?path=/story/blocks-loadingbutton-withlabel--visualizacao) | Com label de percentual |
 | Interactive | [\`/Interactive\`](?path=/story/blocks-loadingbutton-interactive--visualizacao) | Simulação real de upload |
@@ -43,7 +44,7 @@ importante dar feedback visual do progresso ao usuário.
 | \`isLoading\` | \`boolean\` | \`false\` | Ativa o estado de loading |
 | \`progress\` | \`number\` | \`undefined\` | Progresso real (0-100). Sem valor = indeterminado |
 | \`showProgressLabel\` | \`boolean\` | \`false\` | Mostra percentual ao lado da barra |
-| \`loadingIndicator\` | \`"progress" \\| "spinner"\` | \`"progress"\` | Tipo de indicador |
+| \`loadingIndicator\` | \`"progress" \\| "fill" \\| "spinner"\` | \`"progress"\` | Tipo de indicador |
 | \`variant\` | \`"default" \\| "destructive" \\| "success" \\| "outline" \\| "secondary" \\| "ghost"\` | \`"default"\` | Variante visual |
 | \`size\` | \`"sm" \\| "default" \\| "lg"\` | \`"default"\` | Tamanho do botão |
 | \`asChild\` | \`boolean\` | \`false\` | Renderiza como filho (para Links) |
@@ -74,7 +75,8 @@ export const Documentation: Story = {
         Variação do Button com indicador de carregamento em formato de Progress Bar.
       </p>
       <ul className="space-y-2 list-disc list-inside text-sm">
-        <li><strong>Default</strong> — Barra de progresso preenchendo com valor real</li>
+        <li><strong>Default</strong> — Barra de progresso inferior</li>
+        <li><strong>Fill</strong> — Progresso preenchendo o fundo (novo)</li>
         <li><strong>Indeterminate</strong> — Loading sem progresso definido (animação contínua)</li>
         <li><strong>WithLabel</strong> — Com label de percentual</li>
         <li><strong>Interactive</strong> — Simulação real de upload (com botão de play)</li>

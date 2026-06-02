@@ -49,10 +49,11 @@ export interface LoadingButtonProps
   showProgressLabel?: boolean
   /** 
    * Estilo do indicador de loading.
-   * - `progress`: barra de progresso horizontal
+   * - `progress`: barra de progresso horizontal inferior
+   * - `fill`: barra de progresso preenchendo todo o fundo do botão
    * - `spinner`: spinner tradicional girando
    */
-  loadingIndicator?: "progress" | "spinner"
+  loadingIndicator?: "progress" | "fill" | "spinner"
 }
 
 /**
@@ -83,31 +84,51 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
     const Comp = asChild ? Slot : "button"
     
     const isProgress = isLoading && loadingIndicator === "progress"
+    const isFill = isLoading && loadingIndicator === "fill"
     const isSpinner = isLoading && loadingIndicator === "spinner"
     const barHeight = size === "sm" ? "h-0.5" : size === "lg" ? "h-1" : "h-1"
 
     return (
       <Comp
-        className={cn(loadingButtonVariants({ variant, size, className }))}
+        className={cn(
+          loadingButtonVariants({ variant, size, className }),
+          isFill && "bg-slate-300 text-white hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-700 shadow-inner"
+        )}
         ref={ref}
         disabled={disabled || isLoading}
         aria-busy={isLoading}
         {...props}
       >
-        <Slottable>{children}</Slottable>
-
-        {isSpinner && (
-          <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-        )}
-
-        {isProgress && showProgressLabel && progress !== undefined && (
-          <span 
-            className="ml-2 text-xs font-mono tabular-nums opacity-80"
-            aria-live="polite"
+        {isFill && (
+          <div 
+            className="absolute inset-y-0 left-0 bg-primary transition-all duration-300 ease-out rounded-l-md"
+            style={{ 
+              width: progress !== undefined ? `${Math.min(100, Math.max(0, progress))}%` : "100%" 
+            }}
+            aria-hidden="true"
           >
-            {Math.round(progress)}%
-          </span>
+            {progress === undefined && (
+              <div className="h-full w-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-indeterminate-progress" />
+            )}
+          </div>
         )}
+
+        <span className="relative z-10 flex items-center justify-center gap-2">
+          <Slottable>{children}</Slottable>
+
+          {isSpinner && (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          )}
+
+          {(isProgress || isFill) && showProgressLabel && progress !== undefined && (
+            <span 
+              className="text-xs font-mono tabular-nums opacity-90"
+              aria-live="polite"
+            >
+              {Math.round(progress)}%
+            </span>
+          )}
+        </span>
 
         {isProgress && (
           <div 
