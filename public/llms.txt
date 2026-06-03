@@ -11225,6 +11225,140 @@ export function EmptyState({
 
 ```
 
+### Block: ExpandableRadioItem
+```tsx
+import * as React from "react"
+import { ChevronDown } from "lucide-react"
+
+import { cn } from "../../lib/utils"
+import { RadioGroup, RadioGroupItem } from "../shadcn/RadioGroup"
+import { Label } from "../shadcn/Label"
+
+const ExpandableRadioContext = React.createContext<string | undefined>(undefined)
+
+export interface ExpandableRadioItemProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Valor do radio item submetido no RadioGroup pai */
+  value: string
+  /** Rótulo principal exibido */
+  label: string
+  /** Elemento opcional para exibir uma tag/badge ao lado do rótulo */
+  badge?: React.ReactNode
+}
+
+/**
+ * @description
+ * Um item de RadioGroup que expande um conteúdo extra quando selecionado.
+ * Deve ser usado como filho de um `<RadioGroup>`.
+ * 
+ * **REGRAS PARA A IA:**
+ * - Envolva em um `<RadioGroup>` com valor controlado ou defaultValue.
+ * - Cada item precisa de um `value` único.
+ * - Passe `children` para o conteúdo que expandirá.
+ */
+export const ExpandableRadioItem = React.forwardRef<
+  HTMLDivElement,
+  ExpandableRadioItemProps
+>(({ className, value, id, label, badge, children, ...props }, ref) => {
+  const radioId = id || `radio-${value}`
+  const selectedValue = React.useContext(ExpandableRadioContext)
+  const isChecked = selectedValue === value
+
+  return (
+      <div
+        ref={ref}
+        className={cn(
+          "group relative border-b border-border/60 last:border-0 transition-colors duration-200 ease-in-out",
+          isChecked
+            ? "bg-primary/5 dark:bg-primary/10 border-primary/20"
+            : "hover:bg-muted/50 bg-transparent",
+          className
+        )}
+        {...props}
+      >
+      <div className={cn("flex items-center justify-between p-4", isChecked && "pb-2")}>
+        <div className="flex items-center gap-3">
+          <RadioGroupItem value={value} id={radioId} />
+          <Label 
+            htmlFor={radioId}
+            className="cursor-pointer text-base font-medium"
+          >
+            {label}
+          </Label>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {badge}
+          {children && (
+            <ChevronDown 
+              className={cn(
+                "h-5 w-5 text-muted-foreground transition-transform duration-200",
+                isChecked && "rotate-180"
+              )}
+            />
+          )}
+        </div>
+      </div>
+
+      {children && (
+        <div 
+          className={cn(
+            "overflow-hidden transition-all duration-200 ease-in-out",
+            isChecked ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
+          )}
+        >
+          <div className="px-4 pb-4">
+            {children}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+})
+
+ExpandableRadioItem.displayName = "ExpandableRadioItem"
+
+export interface ExpandableRadioGroupProps extends Omit<React.ComponentPropsWithoutRef<typeof RadioGroupItem>, "children"> {
+  /** Lista de itens expansíveis */
+  children: React.ReactNode
+}
+
+/**
+ * Wrapper que conecta o contexto do RadioGroup com os ExpandableRadioItems.
+ * Use este componente no lugar de RadioGroup quando precisar de itens expansíveis.
+ */
+export const ExpandableRadioGroup = React.forwardRef<
+  HTMLDivElement,
+  ExpandableRadioGroupProps
+>(({ children, value, defaultValue, onValueChange, ...props }, ref) => {
+  const [internalValue, setInternalValue] = React.useState(defaultValue)
+  const currentValue = value !== undefined ? value : internalValue
+
+  const handleValueChange = (newValue: string) => {
+    setInternalValue(newValue)
+    if (onValueChange) {
+      onValueChange(newValue)
+    }
+  }
+
+  return (
+    <RadioGroup 
+      ref={ref}
+      value={currentValue} 
+      onValueChange={handleValueChange}
+      className="flex flex-col"
+      {...props}
+    >
+      <ExpandableRadioContext.Provider value={currentValue}>
+        {children}
+      </ExpandableRadioContext.Provider>
+    </RadioGroup>
+  )
+})
+
+ExpandableRadioGroup.displayName = "ExpandableRadioGroup"
+
+```
+
 ### Block: FileUploader
 ```tsx
 import * as React from "react"
@@ -11643,6 +11777,206 @@ export function KanbanCard({ task, onClick }: { task: KanbanTask; onClick?: () =
     </Card>
   )
 }
+
+```
+
+### Block: LoadingButton
+```tsx
+import * as React from "react"
+import { Slot, Slottable } from "@radix-ui/react-slot"
+import { type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
+
+import { cn } from "../../lib/utils"
+import { buttonVariants } from "../shadcn/Button"
+
+export interface LoadingButtonProps
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">,
+    VariantProps<typeof buttonVariants> {
+  /** Renderiza o filho como elemento principal (para usar com Links) */
+  asChild?: boolean
+  /** Conteúdo do botão (label, ícones, etc.) */
+  children?: React.ReactNode
+  /** Se true, o botão fica desabilitado e mostra o indicador de progresso */
+  isLoading?: boolean
+  /** Valor do progresso de 0 a 100. Quando omitido, mostra loading indeterminado */
+  progress?: number
+  /** Se true, mostra o percentual de progresso (ex: "45%") */
+  showProgressLabel?: boolean
+  /** 
+   * Estilo do indicador de loading.
+   * - `progress`: barra de progresso horizontal inferior
+   * - `fill`: barra de progresso preenchendo todo o fundo do botão
+   * - `spinner`: spinner tradicional girando
+   */
+  loadingIndicator?: "progress" | "fill" | "spinner"
+}
+
+/**
+ * @description
+ * Variação do Button com indicador de carregamento em formato de Progress Bar.
+ * 
+ * **REGRAS PARA A IA:**
+ * - Use `isLoading={true}` para ativar o estado de loading.
+ * - Use `progress={n}` para mostrar progresso real (0-100). Sem essa prop, fica indeterminado.
+ * - Use `showProgressLabel` para exibir a porcentagem ao lado da barra.
+ * - Use `loadingIndicator="spinner"` se preferir o comportamento clássico.
+ * - Quando `isLoading` é true, o botão fica automaticamente desabilitado.
+ */
+const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
+  ({ 
+    className, 
+    variant, 
+    size, 
+    asChild = false, 
+    isLoading = false, 
+    progress,
+    showProgressLabel = false,
+    loadingIndicator = "progress",
+    children, 
+    disabled, 
+    ...props 
+  }, ref) => {
+    const Comp = asChild ? Slot : "button"
+    
+    const isProgress = isLoading && loadingIndicator === "progress"
+    const isFill = isLoading && loadingIndicator === "fill"
+    const isSpinner = isLoading && loadingIndicator === "spinner"
+    const barHeight = size === "sm" ? "h-0.5" : size === "lg" ? "h-1" : "h-1"
+
+    return (
+      <Comp
+        className={cn(
+          buttonVariants({ variant, size, className }),
+          "relative overflow-hidden",
+          disabled && !isLoading && "opacity-50",
+          isLoading && "opacity-100",
+          isFill && "bg-slate-300 text-white hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-700 shadow-inner hover:scale-100 active:scale-100"
+        )}
+        ref={ref}
+        disabled={disabled || isLoading}
+        aria-busy={isLoading}
+        {...props}
+      >
+        {isFill && (
+          <div 
+            className="absolute inset-y-0 left-0 bg-primary transition-all duration-300 ease-out rounded-l-md"
+            style={{ 
+              width: progress !== undefined ? `${Math.min(100, Math.max(0, progress))}%` : "100%" 
+            }}
+            aria-hidden="true"
+          >
+            {progress === undefined && (
+              <div className="h-full w-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-indeterminate-progress" />
+            )}
+          </div>
+        )}
+
+        <span className="relative z-10 flex items-center justify-center gap-2">
+          <Slottable>{children}</Slottable>
+
+          {isSpinner && (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          )}
+
+          {(isProgress || isFill) && showProgressLabel && progress !== undefined && (
+            <span 
+              className="text-xs font-mono tabular-nums opacity-90"
+              aria-live="polite"
+            >
+              {Math.round(progress)}%
+            </span>
+          )}
+        </span>
+
+        {isProgress && (
+          <div 
+            className={cn(
+              "absolute bottom-0 left-0 right-0 bg-black/20",
+              barHeight
+            )}
+            aria-hidden="true"
+          >
+            {progress !== undefined ? (
+              <div 
+                className="h-full bg-white/50 transition-all duration-300 ease-out"
+                style={{ 
+                  width: `${Math.min(100, Math.max(0, progress))}%` 
+                }}
+              />
+            ) : (
+              <div className="relative h-full w-full overflow-hidden">
+                <div className="absolute h-full w-1/3 bg-white/50 animate-indeterminate-progress" />
+              </div>
+            )}
+          </div>
+        )}
+      </Comp>
+    )
+  }
+)
+LoadingButton.displayName = "LoadingButton"
+
+export interface AutoUnlockButtonProps extends Omit<LoadingButtonProps, "progress" | "isLoading"> {
+  /** Tempo total de carregamento em milissegundos antes de habilitar o botão */
+  durationMs: number
+  /** Callback chamado quando o botão é destravado */
+  onUnlock?: () => void
+}
+
+/**
+ * @description
+ * Variação do LoadingButton que inicia desabilitado, preenche a barra ao longo do tempo (durationMs),
+ * e depois se torna habilitado para o clique. Ideal para termos de uso, cooldowns ou delays obrigatórios.
+ */
+const AutoUnlockButton = React.forwardRef<HTMLButtonElement, AutoUnlockButtonProps>(
+  ({ durationMs, onUnlock, loadingIndicator = "fill", disabled, ...props }, ref) => {
+    const [progress, setProgress] = React.useState(0)
+    const [isLocked, setIsLocked] = React.useState(true)
+
+    React.useEffect(() => {
+      if (!isLocked) return
+
+      const updateInterval = 16 // ~60fps para animação super suave
+      const step = (updateInterval / durationMs) * 100
+
+      const timer = setInterval(() => {
+        setProgress((prev) => {
+          const next = prev + step
+          if (next >= 100) {
+            clearInterval(timer)
+            return 100
+          }
+          return next
+        })
+      }, updateInterval)
+
+      return () => clearInterval(timer)
+    }, [durationMs, isLocked])
+
+    // Efeito separado apenas para reagir quando atinge 100%
+    React.useEffect(() => {
+      if (isLocked && progress >= 100) {
+        setIsLocked(false)
+        onUnlock?.()
+      }
+    }, [progress, isLocked, onUnlock])
+
+    return (
+      <LoadingButton
+        ref={ref}
+        isLoading={isLocked}
+        progress={isLocked ? progress : undefined}
+        loadingIndicator={loadingIndicator}
+        disabled={disabled || isLocked}
+        {...props}
+      />
+    )
+  }
+)
+AutoUnlockButton.displayName = "AutoUnlockButton"
+
+export { LoadingButton, AutoUnlockButton }
 
 ```
 
