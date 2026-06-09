@@ -4,6 +4,8 @@
 @source "./**/*.mdx";
 @source "./**/*.{js,ts,jsx,tsx}";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-mode=dark], [data-mode=dark] *));
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   /* Typography Tokens */
