@@ -27,3 +27,40 @@ npm-debug.log*
 # Cache
 .cache/
 .turbo/
+.vite/
+
+# Coverage
+coverage/
+
+# Tgz
+*.tgz
+
+# Husky
+.husky/_/
+
+# Smoke test artifacts (gerados pelo smoke-test-iife.cjs)
+dist/index.html
+dist/smoke-test-screenshot.png
+
+# Size-limit
+.size-limit.json.bak
+.size-limit/
+
+# Legacy scripts (deletados; reativar via git se precisar)
+apply-*.cjs
+fix_*.cjs
+inspect_figma.*
+patch-intro.*
+refactor-typography.cjs
+run-blocks*.cjs
+build-llms.cjs
+find-hardcoded*.cjs
+all_files.txt
+files.txt
+git_files.txt
+git_sorted.txt
+fs_sorted.txt
+DESIGN_GRAPH.json
+figma_nodes.json
+USAGE_TELEMETRY.json
+public/llm-docs.md

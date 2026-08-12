@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.onebox.ds-mcp-supergateway</string>
+
+    <key>Comment</key>
+    <string>DS-OneBox MCP server via supergateway. Bridges stdio MCP server to HTTP/SSE on port 8765.</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/baptistella/.nvm/versions/node/v20.20.2/bin/node</string>
+        <string>/Users/baptistella/Desktop/Design System/DS-OneBox/figma-mcp-server/node_modules/.bin/supergateway</string>
+        <string>--stdio</string>
+        <string>node ./server.js</string>
+        <string>--port</string>
+        <string>8765</string>
+        <string>--outputTransport</string>
+        <string>streamableHttp</string>
+        <string>--baseUrl</string>
+        <string>http://localhost:8765</string>
+        <string>--logLevel</string>
+        <string>info</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/baptistella/Desktop/Design System/DS-OneBox/figma-mcp-server</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>Crashed</key>
+        <true/>
+    </dict>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/baptistella/Library/Logs/ds-onebox-mcp/supergateway.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/baptistella/Library/Logs/ds-onebox-mcp/supergateway.err</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/baptistella/.nvm/versions/node/v20.20.2/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>

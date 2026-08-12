@@ -1,0 +1,24 @@
+{
+  "name": "ds-onebox-figma-mcp",
+  "version": "1.0.0",
+  "description": "MCP server exposing DS-OneBox design system to Figma AI",
+  "type": "module",
+  "main": "server.js",
+  "bin": {
+    "ds-onebox-figma-mcp": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "start:http": "npx supergateway --stdio \"node server.js\" --port 8765 --outputTransport streamableHttp --baseUrl http://localhost:8765"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "supergateway": "^3.4.3"
+  }
+}

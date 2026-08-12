@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.1.0] - 2026-08-12
+
+### Added
+- **NPM distribution**: publish workflow on tag `v*` with `--provenance` and artifact validation
+- **IIFE bundle**: format `ds-onebox.iife.js` for no-build tools (Claude Design, Figma plugins)
+- **Tokens-only CSS**: `tokens.css` + `theme-{onebox,fintech,ecommerce}.css` as standalone CSS
+- **`dist/manifest.json`**: machine-readable manifest with props, variants, defaults, examples (generated from source)
+- **`dist/components-index.json`**: lightweight RAG index with name + category + tags + doc reference
+- **`public/docs/components/*.md`**: per-component Markdown docs (1 file per component, ~2-5 KB each)
+- **Fragmented `llms.txt`**: from 453 KB monolithic to ~20-30 KB index + modular docs
+- **Bundle budget lock** via `.size-limit.json` (CI-enforced)
+- **Smoke test** for IIFE bundle via Puppeteer (CI-enforced)
+- **ESLint custom rule** `ds/no-hardcoded-colors` blocking hardcoded Tailwind colors at lint time
+- **MCP server tools for codegen**: `get_component_props`, `get_usage_example`, `compose_screen` (5 templates: login, dashboard, listing, detail, wizard)
+- **Husky + lint-staged**: pre-commit hook that runs lint + regenerates manifest on `src/components/` changes
+- **Screen stories** (Storybook `Screens/` category): Login, Dashboard, Listing (with empty state), Detail (with drawer), Wizard
+- **`RELEASING.md`**: release checklist with SemVer rules, rollback procedures, and communication SLA
+- **`CONSUMPTION.md`**: channel guide (NPM, IIFE, MCP, tokens-only) with version pinning strategy
+- **Library barrel completion**: added 16 missing exports to `src/index.ts` (AspectRatio, AvatarGroup, Combobox, CommandPalette, ContextMenu, DatePicker, DragDrop, Form, OTPInput, PasswordStrength, Resizable, Timeline, VirtualList, ExpandableRadioItem, LoadingButton, MarketingBanner)
+
+### Changed
+- **`react-is` version**: 19.2.6 → 18.3.1 (aligned with React 18 peer dependency)
+- **`vite.config.js`**: externals limited to React + react-dom + react-dom/client + jsx-runtime; added `iife` format; added `copyStaticAssets` plugin for CSS+index
+- **`package.json` exports**: added `tokens.css`, `theme-*.css`, `manifest.json`, `components-index.json`, `iife.js`; `publishConfig` with provenance
+- **`generate-llms.js`**: now a thin orchestrator delegating to `generate-manifest.js`; removes obsolete `llm-docs.md` duplicate
+- **`.github/workflows/deploy.yml`**: removed `--legacy-peer-deps` (after react-is fix); added lint step
+- **`.github/workflows/ds-intelligence.yml`**: removed stale `USAGE_TELEMETRY.json` reference; added lint step
+- **`.github/workflows/publish.yml`**: new workflow with artifact validation, size-limit, and smoke test
+
+### Removed
+- **24 legacy files from repo root**: 16 obsolete scripts (`apply-*.cjs`, `fix_*.cjs`, `run-blocks*.cjs`, `inspect_figma.*`, `patch-intro.*`, `refactor-typography.cjs`, `build-llms.cjs`, `find-hardcoded*.cjs`) + 8 dump files (`all_files.txt`, `files.txt`, `git_files.txt`, `git_sorted.txt`, `fs_sorted.txt`, `DESIGN_GRAPH.json`, `figma_nodes.json`, `USAGE_TELEMETRY.json`)
+- **Duplicate `public/llm-docs.md`** (was byte-identical to `public/llms.txt`)
+- **`--legacy-peer-deps` band-aid** from CI workflows
+
+### Fixed
+- **`react-is` peer dependency mismatch**: was `^19.2.6` with React 18, causing peer warnings in CI
+- **`lucide-react` as UMD external** in vite.config.js: `lucide-react` does not publish UMD, so the IIFE bundle would have broken at runtime. Now fully embedded.
+- **Incomplete `src/index.ts` barrel**: 16 components were missing from the public exports, causing `import { X } from 'ds-onebox'` to fail
+- **Library drift risk**: `manifest.json` and `design-graph.json` are now auto-generated from source instead of hand-written
+
+### Migration Guide
+This release is **not** a breaking change in terms of public API (no exports removed). However:
+
+- If you were consuming from a `dist/` branch or from the source directly, switch to NPM (`npm install ds-onebox@0.1.0`)
+- If you pinned a specific commit before, use the new SemVer tags (`v0.1.0`)
+- If you need the IIFE bundle for Claude Design, use `https://unpkg.com/ds-onebox@0.1.0/dist/ds-onebox.iife.js`
+
+---
+
 ## [1.0.0] - 2025-XX-XX
 
 ### Added

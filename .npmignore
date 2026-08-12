@@ -1,0 +1,47 @@
+# Mantém apenas o que vai para o consumidor
+dist/
+tailwind-preset.js
+README.md
+LICENSE
+CHANGELOG.md
+
+# Ignora tudo que é interno do dev / build / docs
+node_modules/
+src/
+public/
+scripts/
+skills/
+templates/
+figma-mcp-server/
+figma-skills/
+eslint-rules/
+eslint.config.js
+plopfile.js
+postcss.config.js
+tailwind.config.js
+tailwind-preset.js
+vite.config.js
+tsconfig.json
+
+# CI / IDE / OS
+.github/
+.vscode/
+.idea/
+.git/
+.gitignore
+.DS_Store
+*.log
+*.swp
+*.swo
+
+# Storybook (não é parte do build de library)
+.storybook/
+storybook-static/
+
+# Dumps e artefatos locais
+all_files.txt
+files.txt
+git_files.txt
+git_sorted.txt
+fs_sorted.txt
+*.tgz

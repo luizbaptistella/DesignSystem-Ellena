@@ -1,0 +1,18 @@
+{
+  "name": "ds-onebox-figma-sync",
+  "version": "1.0.0",
+  "description": "Sync DS-OneBox components to Figma via REST API, consuming the MCP server for exact token values.",
+  "type": "commonjs",
+  "main": "sync.js",
+  "scripts": {
+    "sync": "node sync.js",
+    "sync:button": "node sync.js Button",
+    "sync:alert": "node sync.js Alert",
+    "sync:card": "node sync.js Card",
+    "sync:badge": "node sync.js Badge"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {}
+}

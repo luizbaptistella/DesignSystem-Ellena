@@ -1,0 +1,84 @@
+name: Publish to NPM
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (não publica, só valida build)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+  id-token: write   # Necessário para --provenance
+
+jobs:
+  build:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (token guardrail)
+        run: npm run lint
+
+      - name: Generate manifest + index
+        run: npm run generate:manifest || echo "manifest generator not yet implemented, skipping"
+
+      - name: Build library (ES + UMD + IIFE)
+        run: npm run build:lib
+
+      - name: Generate LLMs docs
+        run: npm run build:llms
+
+      - name: Validate build artifacts
+        run: |
+          set -e
+          echo "Validating dist/ contents..."
+          test -f dist/index.es.js      || (echo "MISSING dist/index.es.js" && exit 1)
+          test -f dist/index.umd.js     || (echo "MISSING dist/index.umd.js" && exit 1)
+          test -f dist/ds-onebox.iife.js || (echo "MISSING dist/ds-onebox.iife.js" && exit 1)
+          test -f dist/style.css        || (echo "MISSING dist/style.css" && exit 1)
+          test -f dist/tokens.css       || (echo "MISSING dist/tokens.css" && exit 1)
+          test -f dist/manifest.json    || (echo "MISSING dist/manifest.json" && exit 1)
+          test -f dist/components-index.json || (echo "MISSING dist/components-index.json" && exit 1)
+          echo "All artifacts present."
+
+      - name: Check bundle size budget
+        run: npm run size
+
+      - name: Smoke test IIFE bundle
+        run: |
+          # Puppeteer precisa de libs de sistema no Ubuntu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libdrm2 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 libpango-1.0-0 libcairo2 libasound2t64
+          npm run smoke:iife
+
+      - name: Publish to NPM (skip if dry_run)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'false')
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.ref_name }}
+          path: dist/
+          retention-days: 30

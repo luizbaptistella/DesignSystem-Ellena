@@ -13,8 +13,19 @@
     },
     "./style.css": "./dist/style.css",
     "./dist/style.css": "./dist/style.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./theme-onebox.css": "./dist/theme-onebox.css",
+    "./theme-fintech.css": "./dist/theme-fintech.css",
+    "./theme-ecommerce.css": "./dist/theme-ecommerce.css",
+    "./manifest.json": "./dist/manifest.json",
+    "./components-index.json": "./dist/components-index.json",
+    "./iife.js": "./dist/ds-onebox.iife.js",
     "./tailwind-preset": "./tailwind-preset.js",
     "./*": "./*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "type": "module",
   "files": [
@@ -25,12 +36,28 @@
     "dev": "vite",
     "build:lib": "vite build",
     "generate": "plop",
-    "build:llms": "node --experimental-modules generate-llms.js || node generate-llms.cjs || node -e \"import('./generate-llms.js')\"",
-    "prepare": "npm run build:lib && npm run build:llms",
+    "generate:manifest": "node scripts/generate-manifest.js",
+    "build:llms": "node generate-llms.js",
+    "build:dist": "npm run lint && npm run generate:manifest && npm run build:lib && npm run build:llms",
+    "size": "size-limit",
+    "size:why": "size-limit --why",
+    "smoke:iife": "node scripts/smoke-test-iife.cjs",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "prepare:husky": "husky"
   },
+  "lint-staged": {
+    "src/**/*.{ts,tsx,js,jsx}": [
+      "eslint --fix"
+    ],
+    "src/components/**/*.{ts,tsx}": [
+      "node scripts/generate-manifest.js"
+    ]
+  },
+  "size-limit": "./.size-limit.json",
   "peerDependencies": {
     "lucide-react": "^0.474.0",
     "react": "^18.3.1",
@@ -66,13 +93,14 @@
     "embla-carousel-react": "^8.6.0",
     "react-day-picker": "^9.14.0",
     "react-hook-form": "^7.76.0",
-    "react-is": "^19.2.6",
+    "react-is": "^18.3.1",
     "recharts": "^3.8.1",
     "sonner": "^2.0.7",
     "tailwindcss-animate": "^1.0.7",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@eslint/js": "^9.18.0",
     "@storybook/addon-essentials": "^8.6.18",
     "@storybook/addon-interactions": "^8.6.18",
     "@storybook/addon-themes": "^8.6.18",
@@ -90,17 +118,25 @@
     "caniuse-lite": "^1.0.30001788",
     "clsx": "^2.1.1",
     "esbuild": "^0.28.0",
+    "eslint": "^9.18.0",
+    "globals": "^15.14.0",
     "he": "^1.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.3.0",
     "local-pkg": "^1.1.2",
     "lucide-react": "^0.474.0",
     "plop": "^4.0.5",
     "postcss": "^8.5.9",
+    "puppeteer": "^24.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "size-limit": "^11.2.0",
+    "@size-limit/preset-big-lib": "^11.2.0",
     "storybook": "^8.6.18",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.2",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.20.0",
     "vite": "^6.0.5",
     "vite-plugin-dts": "^4.5.4"
   }

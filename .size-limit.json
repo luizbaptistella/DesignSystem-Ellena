@@ -1,0 +1,48 @@
+{
+  "name": "DS-OneBox bundle budget",
+  "checks": [
+    {
+      "name": "tokens.css (paleta pura)",
+      "path": "dist/tokens.css",
+      "limit": "15 KB",
+      "gzip": true
+    },
+    {
+      "name": "style.css (Tailwind utilities + tokens)",
+      "path": "dist/style.css",
+      "limit": "60 KB",
+      "gzip": true
+    },
+    {
+      "name": "index.es.js (ES, full lib)",
+      "path": "dist/index.es.js",
+      "limit": "300 KB",
+      "gzip": true
+    },
+    {
+      "name": "ds-onebox.iife.js (IIFE, no-build)",
+      "path": "dist/ds-onebox.iife.js",
+      "limit": "700 KB",
+      "gzip": true
+    },
+    {
+      "name": "manifest.json (machine-readable)",
+      "path": "dist/manifest.json",
+      "limit": "200 KB"
+    },
+    {
+      "name": "components-index.json (RAG index)",
+      "path": "dist/components-index.json",
+      "limit": "20 KB"
+    },
+    {
+      "name": "Button alone (tree-shake ES)",
+      "path": "dist/index.es.js",
+      "limit": "10 KB",
+      "gzip": true,
+      "ignore": [
+        "src/components/shadcn/(?!Button)"
+      ]
+    }
+  ]
+}

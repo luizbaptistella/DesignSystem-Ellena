@@ -13,7 +13,8 @@ const preview: Preview = {
           'Fundamentos',
           ['Princípios de Design', 'Tokens'],
           'Componentes Nativos',
-          'Blocks'
+          'Blocks',
+          'Screens',
         ],
       },
     },

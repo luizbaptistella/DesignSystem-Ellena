@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+# DS-OneBox pre-commit hook
+# - Roda ESLint nos arquivos modificados
+# - Roda o manifest generator se src/components/ mudou
+# - Bloqueia commit se lint falhar
+
+. "$(dirname -- "$0")/_/husky.sh"
+
+npx lint-staged
+
+# Se src/components/ mudou, regera o manifest para evitar drift
+if git diff --cached --name-only | grep -q "^src/components/"; then
+  echo "📦 src/components/ mudou, regerando manifest..."
+  node scripts/generate-manifest.js || {
+    echo "❌ generate-manifest falhou. Commit bloqueado."
+    exit 1
+  }
+  git add dist/manifest.json dist/components-index.json public/docs/components/ public/llms-index.md public/llms.txt
+fi

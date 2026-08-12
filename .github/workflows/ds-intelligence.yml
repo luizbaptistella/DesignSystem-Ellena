@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint (token guardrail)
+        run: npm run lint
+
       - name: Detect component relationships
         run: node scripts/auto-link.js
         continue-on-error: true
@@ -128,29 +131,6 @@ jobs:
           EOF
 
           cat roadmap-suggestions.md
-
-      - name: Update usage telemetry
-        run: |
-          echo "📊 Updating usage telemetry..."
-
-          # Update USAGE_TELEMETRY.json
-          node -e "
-            const fs = require('fs');
-            const data = JSON.parse(fs.readFileSync('USAGE_TELEMETRY.json', 'utf8'));
-
-            // Count components
-            const shadcn = fs.readdirSync('src/components/shadcn').filter(f => f.endsWith('.tsx') && !f.endsWith('.stories.tsx'));
-            const blocks = fs.existsSync('src/components/blocks')
-              ? fs.readdirSync('src/components/blocks').filter(f => f.endsWith('.tsx'))
-              : [];
-
-            data.usage.totalComponents = shadcn.length;
-            data.health.avgDocumentationCoverage = ${{ steps.coverage.outputs.STORY_COVERAGE }};
-            data.health.lastAudit = new Date().toISOString();
-
-            fs.writeFileSync('USAGE_TELEMETRY.json', JSON.stringify(data, null, 2));
-            console.log('✅ USAGE_TELEMETRY.json updated');
-          "
 
       - name: Create improvement PR
         if: github.event_name == 'schedule'

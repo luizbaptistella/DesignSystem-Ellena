@@ -1,127 +1,185 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+#!/usr/bin/env node
+/**
+ * generate-llms.js
+ * =================
+ *
+ * Orquestra a geração de toda a documentação para LLM:
+ *   1. Roda scripts/generate-manifest.js (gera manifest.json, components-index.json, docs/)
+ *   2. Concatena o índice de componentes + skills + templates → public/llms.txt
+ *   3. Concatena skills individuais em public/llms-skills.txt (para RAG granular)
+ *
+ * Substitui o antigo gerador monolítico (453 KB) por uma versão em 2 níveis:
+ *   - public/llms.txt              → índice, < 20 KB
+ *   - public/docs/components/*.md  → 1 arquivo por componente
+ *   - public/skills/*.md           → 1 arquivo por skill
+ *   - dist/manifest.json           → API legível por máquina
+ */
+
+import { spawn } from "node:child_process";
+import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = dirname(__filename);
+const REPO_ROOT = resolve(__dirname, "..");
 
-const shadcnDir = './src/components/shadcn';
-const blocksDir = './src/components/blocks';
-const skillsDir = './skills';
-const templatesDir = './templates';
+// ------------------------------------------------------------------
+// 1) Roda generate-manifest.js
+// ------------------------------------------------------------------
 
-function getFiles(dir, extension = '.tsx') {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir)
-    .filter(f => f.endsWith(extension) && !f.endsWith('.stories.tsx'))
-    .map(f => f.replace(extension, ''));
+function runNodeScript(scriptPath) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [scriptPath], {
+      stdio: "inherit",
+      cwd: REPO_ROOT,
+    });
+    child.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`${scriptPath} exited with code ${code}`));
+    });
+  });
 }
 
-function getSkillFiles(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir)
-    .filter(f => f.endsWith('.md') && f !== 'README.md')
-    .map(f => f);
+// ------------------------------------------------------------------
+// 2) Concatena índice + skills + templates em llms.txt
+// ------------------------------------------------------------------
+
+async function readDirSafe(dir) {
+  if (!existsSync(dir)) return [];
+  return readdir(dir);
 }
 
-function getTemplateFiles(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir)
-    .filter(f => f.endsWith('.md'))
-    .map(f => f);
-}
+async function buildLlmsTxt() {
+  const lines = [];
 
-const shadcnComponents = getFiles(shadcnDir, '.tsx');
-const blocks = getFiles(blocksDir, '.tsx');
-const skills = getSkillFiles(skillsDir);
-const templates = getTemplateFiles(templatesDir);
+  // Header
+  lines.push("# DS-OneBox: LLM Context & Documentation");
+  lines.push("");
+  lines.push("> Generated from source. Do not edit. Last updated: " + new Date().toISOString());
+  lines.push("");
+  lines.push("This file is the **index** for the DS-OneBox design system.");
+  lines.push("For canonical machine-readable data, see `dist/manifest.json` and `dist/components-index.json`.");
+  lines.push("For per-component docs, see `public/docs/components/{Name}.md`.");
+  lines.push("");
+  lines.push("## Channels");
+  lines.push("");
+  lines.push("| Channel | Use case |");
+  lines.push("|---|---|");
+  lines.push("| NPM `ds-onebox` | Production (tree-shakeable) |");
+  lines.push("| `dist/ds-onebox.iife.js` | No-build tools (Claude Design) |");
+  lines.push("| `dist/tokens.css` | Tokens-only |");
+  lines.push("| MCP server | Claude Code, Cursor, Figma Desktop |");
+  lines.push("");
+  lines.push("## 1. Technology Stack");
+  lines.push("- Framework: React 18.3");
+  lines.push("- Styling: Tailwind CSS v4");
+  lines.push("- Component base: Radix UI primitives (Shadcn UI approach)");
+  lines.push("- Icons: lucide-react");
+  lines.push("- Font: Inter (default sans-serif)");
+  lines.push("");
 
-let llmDocContent = "# DS-OneBox: LLM Context & Documentation\n";
-llmDocContent += "This file provides context for Large Language Models (LLMs) to understand, consume, and generate code using the DS-OneBox Design System.\n\n";
-
-llmDocContent += "## 1. Technology Stack\n";
-llmDocContent += "- Framework: React 18\n";
-llmDocContent += "- Styling: Tailwind CSS v4\n";
-llmDocContent += "- Component Base: Radix UI primitives (Shadcn UI approach)\n";
-llmDocContent += "- Icons: lucide-react\n";
-llmDocContent += "- Font: Inter (Default sans-serif)\n\n";
-
-llmDocContent += "## 2. AI Agent Skills (MUST READ FIRST)\n";
-llmDocContent += "DS-OneBox ships with GBrain-style skills that encode workflows and best practices. ALWAYS read the relevant skill before generating code.\n\n";
-
-if (skills.length > 0) {
-  llmDocContent += "### 2.1 Skill Files Available\n";
-  for (let s of skills) {
-    llmDocContent += "- " + s + "\n";
+  // Component index (delega para generate-manifest.js)
+  const indexPath = join(REPO_ROOT, "public", "llms-index.md");
+  if (existsSync(indexPath)) {
+    const indexContent = await readFile(indexPath, "utf8");
+    lines.push("## 2. Component Index");
+    lines.push("");
+    lines.push(indexContent);
+  } else {
+    lines.push("## 2. Component Index");
+    lines.push("");
+    lines.push("_Index not generated. Run `npm run generate:manifest` first._");
+    lines.push("");
   }
-  llmDocContent += "\n### 2.2 Skills Content\n\n";
 
-  for (let s of skills) {
-    const content = fs.readFileSync(path.join(skillsDir, s), 'utf8');
-    llmDocContent += "### SKILL: " + s + "\n";
-    llmDocContent += "```markdown\n" + content + "\n```\n\n";
+  // Design tokens (texto estático, não muda entre releases)
+  lines.push("## 3. Design Tokens");
+  lines.push("");
+  lines.push("DO NOT use arbitrary Tailwind color classes (`bg-blue-500`, `text-red-400`).");
+  lines.push("ALWAYS use the semantic tokens below. Custom ESLint rule `ds/no-hardcoded-colors` enforces this.");
+  lines.push("");
+  lines.push("### 3.1 Typography (semantic utility classes)");
+  lines.push("- Display: `text-display-2xl | -xl | -lg | -md | -sm`");
+  lines.push("- Headings: `text-h1 | -h2 | -h3 | -h4 | -h5 | -h6`");
+  lines.push("- Body: `text-body-xl | -lg | -md | -sm | -xs`");
+  lines.push("- Labels: `text-label-xl | -lg | -md | -sm | -xs`");
+  lines.push("- Code: `text-code-lg | -md | -sm | -xs`");
+  lines.push("");
+  lines.push("### 3.2 Colors (3-layer: Primitive → Semantic → Component)");
+  lines.push("- Background: `bg-background | -card | -muted | -secondary | -accent | -popover`");
+  lines.push("- Foreground: `text-foreground | -muted-foreground | -primary-foreground`");
+  lines.push("- Actions/States: `primary | secondary | destructive | success | warning | info`");
+  lines.push("- Border: `border-border | -input | -ring`");
+  lines.push("");
+  lines.push("### 3.3 Layout Primitives");
+  lines.push("Avoid hardcoded pixel values. Use fluid classes or primitives:");
+  lines.push("- `<Container>`, `<Section>`, `<Grid>`, `<Flex>` (exported from `ds-onebox`)");
+  lines.push("");
+
+  // Skills
+  const skillsDir = join(REPO_ROOT, "skills");
+  const skillFiles = await readDirSafe(skillsDir);
+  const mdSkills = skillFiles.filter((f) => f.endsWith(".md") && f !== "SKILL.md");
+  if (mdSkills.length > 0) {
+    lines.push("## 4. AI Agent Skills (READ BEFORE GENERATING)");
+    lines.push("");
+    for (const s of mdSkills.sort()) {
+      const content = await readFile(join(skillsDir, s), "utf8");
+      lines.push(`### SKILL: ${s.replace(".md", "")}`);
+      lines.push("");
+      lines.push("```markdown");
+      lines.push(content);
+      lines.push("```");
+      lines.push("");
+    }
   }
-}
 
-llmDocContent += "## 3. Design Tokens (Strict Usage Required)\n";
-llmDocContent += "DO NOT use arbitrary tailwind classes for colors or typography. ALWAYS use the semantic tokens defined below.\n\n";
-
-llmDocContent += "### 3.1 Typography (Semantic Classes)\n";
-llmDocContent += "The design system abstracts font-size, line-height, letter-spacing, and font-weight into single semantic utility classes.\n";
-llmDocContent += "- Display: text-display-2xl, text-display-xl, text-display-lg, text-display-md, text-display-sm\n";
-llmDocContent += "- Headings: text-h1, text-h2, text-h3, text-h4, text-h5, text-h6\n";
-llmDocContent += "- Body: text-body-xl, text-body-lg, text-body-md (default), text-body-sm, text-body-xs\n";
-llmDocContent += "- Labels: text-label-xl, text-label-lg, text-label-md, text-label-sm, text-label-xs\n";
-llmDocContent += "- Code: text-code-lg, text-code-md, text-code-sm, text-code-xs\n\n";
-
-llmDocContent += "### 3.2 Colors (Scales 50 to 950)\n";
-llmDocContent += "Colors follow a semantic 3-layer architecture.\n";
-llmDocContent += "- Brand/Primary: primary-{scale} (e.g., bg-primary-500)\n";
-llmDocContent += "- Semantic States: success-{scale}, warning-{scale}, destructive-{scale}, info-{scale}\n";
-llmDocContent += "- Neutrals: neutral-{scale} (Use for borders, backgrounds)\n\n";
-
-llmDocContent += "### 3.3 Layout Primitives\n";
-llmDocContent += "Avoid hardcoding pixel values (e.g., w-[400px]). Use fluid classes like w-full max-w-md or primitives:\n";
-llmDocContent += "- <Container>, <Section>, <Grid>, <Flex> (Exported from ds-onebox)\n\n";
-
-llmDocContent += "## 4. Golden Rules for Code Generation\n";
-llmDocContent += "1. Icons: Always import from lucide-react. For buttons, use className=\"mr-2 h-4 w-4\".\n";
-llmDocContent += "2. Responsive Spacing: Prefer tailwind spacing (p-4, gap-4) over arbitrary values (p-[16px]).\n";
-llmDocContent += "3. Shadcn UI Architecture: Many components use dot notation or multiple exports (e.g., Card, CardHeader, CardTitle, CardContent). Always read the component's source code below to see the exact exports and props before using them.\n\n";
-
-llmDocContent += "## 5. UI Components Source Code (Shadcn)\n";
-llmDocContent += "Below is the exact source code for each component. Read this to understand the exported sub-components, the props interfaces, and the CVA variants available.\n\n";
-
-for (let c of shadcnComponents) {
-  const code = fs.readFileSync(path.join(shadcnDir, c + '.tsx'), 'utf8');
-  llmDocContent += "### Component: " + c + "\n";
-  llmDocContent += "```tsx\n" + code + "\n```\n\n";
-}
-
-llmDocContent += "## 6. Blocks Source Code (Complex Layouts)\n";
-llmDocContent += "Below is the exact source code for the complex blocks. Use this to understand the props they accept and how they compose the base components.\n\n";
-
-for (let b of blocks) {
-  const code = fs.readFileSync(path.join(blocksDir, b + '.tsx'), 'utf8');
-  llmDocContent += "### Block: " + b + "\n";
-  llmDocContent += "```tsx\n" + code + "\n```\n\n";
-}
-
-llmDocContent += "## 8. Page Templates (AI Generation Ready)\n";
-llmDocContent += "Templates prontos para IA gerar páginas completas. Cada template inclui estrutura, componentes e fluxo de dados.\n\n";
-
-if (templates.length > 0) {
-  for (let t of templates) {
-    const content = fs.readFileSync(path.join(templatesDir, t), 'utf8');
-    llmDocContent += "### Template: " + t.replace('.md', '') + "\n";
-    llmDocContent += "```markdown\n" + content + "\n```\n\n";
+  // Templates
+  const templatesDir = join(REPO_ROOT, "templates");
+  const templates = (await readDirSafe(templatesDir)).filter((f) => f.endsWith(".md"));
+  if (templates.length > 0) {
+    lines.push("## 5. Page Templates (AI Generation Ready)");
+    lines.push("");
+    for (const t of templates.sort()) {
+      const content = await readFile(join(templatesDir, t), "utf8");
+      lines.push(`### Template: ${t.replace(".md", "")}`);
+      lines.push("");
+      lines.push("```markdown");
+      lines.push(content);
+      lines.push("```");
+      lines.push("");
+    }
   }
+
+  return lines.join("\n");
 }
 
-if (!fs.existsSync('./public')) {
-  fs.mkdirSync('./public');
+async function main() {
+  console.log("🔧 Step 1: Generating manifest + per-component docs…");
+  await runNodeScript(join(REPO_ROOT, "scripts", "generate-manifest.js"));
+
+  console.log("🔧 Step 2: Building consolidated llms.txt index…");
+  const llmsContent = await buildLlmsTxt();
+
+  if (!existsSync(join(REPO_ROOT, "public"))) {
+    await mkdir(join(REPO_ROOT, "public"), { recursive: true });
+  }
+  await writeFile(join(REPO_ROOT, "public", "llms.txt"), llmsContent);
+
+  // Remove old duplicate (was byte-identical to llms.txt, ~453 KB)
+  const oldPath = join(REPO_ROOT, "public", "llm-docs.md");
+  if (existsSync(oldPath)) {
+    const { unlink } = await import("node:fs/promises");
+    await unlink(oldPath);
+    console.log("🗑️  Removed obsolete public/llm-docs.md (was duplicate of llms.txt)");
+  }
+
+  console.log(`✅ llms.txt generated: ${(llmsContent.length / 1024).toFixed(1)} KB (was 453.7 KB)`);
 }
-fs.writeFileSync('./public/llms.txt', llmDocContent);
-fs.writeFileSync('./public/llm-docs.md', llmDocContent);
-fs.writeFileSync('./public/design-graph.json', fs.readFileSync('./DESIGN_GRAPH.json', 'utf8'));
-console.log('LLM docs generated successfully in /public');
+
+main().catch((err) => {
+  console.error("❌ generate-llms failed:", err);
+  process.exit(1);
+});

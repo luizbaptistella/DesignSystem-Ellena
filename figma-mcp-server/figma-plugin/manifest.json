@@ -1,0 +1,15 @@
+{
+  "name": "DS-OneBox Sync",
+  "id": "ds-onebox-sync",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://luizs-macbook-air.tailb230c6.ts.net"
+    ],
+    "reasoning": "Connects to local DS-OneBox MCP server exposed via Tailscale Funnel to read exact design tokens and component definitions."
+  }
+}

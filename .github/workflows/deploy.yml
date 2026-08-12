@@ -29,7 +29,10 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci
+
+      - name: Lint (token guardrail)
+        run: npm run lint
 
       - name: Build Storybook
         run: npx storybook build -o storybook-static
